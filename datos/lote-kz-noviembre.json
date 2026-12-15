@@ -4,40 +4,38 @@
     {
       "id": "kz-compra",
       "tipo": "inversion",
-      "monto": 77.36,
-      "monedaPago": "USD",
-      "tipoCambio": 450,
-      "fecha": "2026-11-11",
+      "monto": 42734,
+      "fecha": "2026-11-06",
       "categoria": "Productos para reventa",
       "inversion": "Lote audífonos KZ (noviembre)",
-      "descripcion": "AliExpress, KZ Choice Store: 3 Castor Pro ($8.59 c/u) + 10 Castor ($6.39 c/u). Fecha y tipo de cambio estimados."
+      "descripcion": "AliExpress, KZ Choice Store: 3 Castor Pro ($8.59 c/u) + 10 Castor ($6.39 c/u), total $77.36. La tarjeta cobró ₡42 734 (≈ ₡552 por dólar con comisiones)."
     },
     {
       "id": "kz-envio",
       "tipo": "inversion",
-      "monto": 8000,
-      "fecha": "2026-11-28",
+      "monto": 9017.4,
+      "fecha": "2026-11-18",
       "categoria": "Envío / aduana",
       "inversion": "Lote audífonos KZ (noviembre)",
-      "descripcion": "Envío por DUAL (aprox.). Fecha estimada."
+      "descripcion": "DUAL, factura 01600178010000014165: logística ₡7 068 + gasto operativo ₡912 + IVA ₡1 037,40."
     },
     {
       "id": "kz-venta-pro",
       "tipo": "retorno",
-      "monto": 45000,
+      "monto": 54000,
       "fecha": "2026-12-08",
       "categoria": "Venta de productos",
       "inversion": "Lote audífonos KZ (noviembre)",
-      "descripcion": "3 Castor Pro a ₡15 000 (combo con adaptador tipo C). Fecha estimada."
+      "descripcion": "3 Castor Pro a ₡18 000 con adaptador tipo C (₡15 000 sin adaptador). Fecha estimada."
     },
     {
       "id": "kz-venta-std",
       "tipo": "retorno",
-      "monto": 12000,
+      "monto": 30000,
       "fecha": "2026-12-12",
       "categoria": "Venta de productos",
       "inversion": "Lote audífonos KZ (noviembre)",
-      "descripcion": "1 Castor a ₡12 000. Quedan 7 Castor; se regalaron 2. Fecha estimada."
+      "descripcion": "2 Castor a ₡15 000 con adaptador (₡12 500 sin adaptador). Se regalaron 2; quedan unos 6. Fecha y precio estimados."
     }
   ]
 }

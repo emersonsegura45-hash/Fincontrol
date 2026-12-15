@@ -2,6 +2,17 @@
   "moneda": "CRC",
   "movimientos": [
     {
+      "id": "kz-adaptadores",
+      "tipo": "inversion",
+      "monto": 16.15,
+      "monedaPago": "USD",
+      "tipoCambio": 552.4,
+      "fecha": "2026-11-04",
+      "categoria": "Productos para reventa",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "AliExpress: 3 adaptadores tipo C HiFi ($9.29) + 5 adaptadores Essager ($6.86). Tipo de cambio estimado con el de la compra de los audífonos."
+    },
+    {
       "id": "kz-compra",
       "tipo": "inversion",
       "monto": 42734,

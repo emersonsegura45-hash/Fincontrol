@@ -167,8 +167,9 @@ test('los datos del lote KZ de noviembre cargan y la inversión aparece recupera
   const { moneda, movimientos } = leerRespaldo(texto);
   assert.equal(moneda, 'CRC');
   const [kz] = resumenInversiones(movimientos, '2026-12-15');
-  assert.equal(kz.invertido, 51751.4); // ₡42 734 de la tarjeta + ₡9 017,40 de DUAL
+  // Adaptadores $16.15 × 552.4 + ₡42 734 de la tarjeta + ₡9 017,40 de DUAL
+  assert.equal(kz.invertido, 60672.66);
   assert.equal(kz.retornado, 84000);
-  assert.equal(kz.ganancia, 32248.6);
+  assert.equal(kz.ganancia, 23327.34);
   assert.equal(kz.estado, 'recuperada');
 });

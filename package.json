@@ -1,0 +1,11 @@
+{
+  "name": "fincontrol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Control de compras, ventas y ganancias de reventa",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve ."
+  }
+}

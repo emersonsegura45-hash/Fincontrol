@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fincontrol · Flujo de caja e inversiones</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Fincontrol</h1>
+      <p class="sub">Ingresos, gastos, flujo de caja e inversiones</p>
+    </div>
+    <label class="moneda">Moneda principal <select id="moneda-principal"></select></label>
+  </header>
+
+  <main>
+    <section class="tarjetas" id="resumen" aria-label="Resumen"></section>
+
+    <section class="panel">
+      <h2>Registrar movimiento</h2>
+      <form id="form-movimiento">
+        <label>Tipo <select name="tipo" required></select></label>
+        <label>Monto <input name="monto" type="number" min="0.01" step="0.01" required></label>
+        <label>Pagado en <select name="monedaPago"></select></label>
+        <label id="campo-tipo-cambio" hidden>Tipo de cambio (₡ por $)
+          <input name="tipoCambio" type="number" min="0.01" step="0.01" placeholder="Ej. 450">
+        </label>
+        <label>Fecha <input name="fecha" type="date" required></label>
+        <label>Categoría <select name="categoria"></select></label>
+        <label id="campo-inversion" hidden>Inversión
+          <input name="inversion" list="lista-inversiones" placeholder="Ej. Lote audífonos Temu">
+          <datalist id="lista-inversiones"></datalist>
+        </label>
+        <label>Descripción <input name="descripcion" placeholder="Opcional"></label>
+        <button type="submit">Guardar</button>
+      </form>
+      <p id="mensaje" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Inversiones</h2>
+      <p class="ayuda">Cada inversión suma lo que metiste y lo que ha vuelto. La meta es recuperarla en 30 días.</p>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Inversión</th><th class="num">Invertido</th><th class="num">Ha vuelto</th>
+              <th class="num">Resultado</th><th class="num">ROI</th><th>Recuperado</th><th class="num">Días</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-inversiones"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Flujo de caja por mes</h2>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Mes</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Inversiones</th>
+              <th class="num">Retornos</th><th class="num">Flujo neto</th><th class="num">Saldo al cierre</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-flujo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Gastos por categoría <select id="mes-gastos" aria-label="Mes"></select></h2>
+      <div id="gastos-categoria"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Movimientos</h2>
+      <div class="tabla-scroll">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Inversión / descripción</th><th class="num">Monto</th><th></th></tr>
+          </thead>
+          <tbody id="tabla-movimientos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel acciones">
+      <h2>Respaldo</h2>
+      <p class="ayuda">Los datos se guardan solo en este navegador. Descarga un respaldo de vez en cuando.</p>
+      <button id="cargar-kz" type="button" hidden>Cargar mi lote KZ de noviembre</button>
+      <button id="exportar" type="button">Descargar respaldo (JSON)</button>
+      <label class="boton">Importar respaldo <input id="importar" type="file" accept="application/json" hidden></label>
+    </section>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

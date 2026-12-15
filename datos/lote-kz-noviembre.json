@@ -1,0 +1,52 @@
+{
+  "moneda": "CRC",
+  "movimientos": [
+    {
+      "id": "kz-adaptadores",
+      "tipo": "inversion",
+      "monto": 16.15,
+      "monedaPago": "USD",
+      "tipoCambio": 552.4,
+      "fecha": "2026-11-04",
+      "categoria": "Productos para reventa",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "AliExpress: 3 adaptadores tipo C HiFi ($9.29) + 5 adaptadores Essager ($6.86). Tipo de cambio estimado con el de la compra de los audífonos."
+    },
+    {
+      "id": "kz-compra",
+      "tipo": "inversion",
+      "monto": 42734,
+      "fecha": "2026-11-06",
+      "categoria": "Productos para reventa",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "AliExpress, KZ Choice Store: 3 Castor Pro ($8.59 c/u) + 10 Castor ($6.39 c/u), total $77.36. La tarjeta cobró ₡42 734 (≈ ₡552 por dólar con comisiones)."
+    },
+    {
+      "id": "kz-envio",
+      "tipo": "inversion",
+      "monto": 9017.4,
+      "fecha": "2026-11-18",
+      "categoria": "Envío / aduana",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "DUAL, factura 01600178010000014165: logística ₡7 068 + gasto operativo ₡912 + IVA ₡1 037,40."
+    },
+    {
+      "id": "kz-venta-pro",
+      "tipo": "retorno",
+      "monto": 54000,
+      "fecha": "2026-12-08",
+      "categoria": "Venta de productos",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "3 Castor Pro a ₡18 000 con adaptador tipo C (₡15 000 sin adaptador). Fecha estimada."
+    },
+    {
+      "id": "kz-venta-std",
+      "tipo": "retorno",
+      "monto": 30000,
+      "fecha": "2026-12-12",
+      "categoria": "Venta de productos",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "2 Castor a ₡15 000 con adaptador (₡12 500 sin adaptador). Se regalaron 2; quedan unos 6. Fecha y precio estimados."
+    }
+  ]
+}

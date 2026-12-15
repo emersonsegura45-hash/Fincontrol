@@ -1,15 +1,19 @@
 // Interfaz de Fincontrol: conecta el formulario y las tablas con la lógica de finanzas.js.
 import {
-  TIPOS, CATEGORIAS, DIAS_META,
+  TIPOS, CATEGORIAS, DIAS_META, MONEDAS, MONEDA_PRINCIPAL,
   crearMovimiento, efectoEnCaja, resumenGeneral, flujoMensual,
   gastosPorCategoria, resumenInversiones, hoyISO, leerRespaldo,
 } from './finanzas.js';
 
 const CLAVE = 'fincontrol.v1';
-const MONEDA = 'USD';
+const CLAVE_TIPO_CAMBIO = 'fincontrol.tipoCambio';
+const DATOS_LOTE_KZ = 'datos/lote-kz-noviembre.json';
 
-const formatoDinero = new Intl.NumberFormat('es-CR', { style: 'currency', currency: MONEDA });
-const dinero = (n) => formatoDinero.format(n);
+const formatos = {};
+const formato = (moneda) => (formatos[moneda] ??= new Intl.NumberFormat('es-CR', {
+  style: 'currency', currency: moneda, maximumFractionDigits: moneda === 'CRC' ? 0 : 2,
+}));
+const dinero = (n, moneda = datos.moneda) => formato(moneda).format(n);
 const formatoMes = new Intl.DateTimeFormat('es-CR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const nombreMes = (aaaamm) => formatoMes.format(new Date(`${aaaamm}-01T00:00:00Z`));
 
@@ -27,9 +31,9 @@ let datos = cargar();
 function cargar() {
   try {
     const guardado = localStorage.getItem(CLAVE);
-    return guardado ? leerRespaldo(guardado) : { movimientos: [] };
+    return guardado ? leerRespaldo(guardado) : { moneda: MONEDA_PRINCIPAL, movimientos: [] };
   } catch {
-    return { movimientos: [] };
+    return { moneda: MONEDA_PRINCIPAL, movimientos: [] };
   }
 }
 
@@ -68,6 +72,19 @@ function ajustarFormulario() {
   const usaInversion = tipo === 'inversion' || tipo === 'retorno';
   $('#campo-inversion').hidden = !usaInversion;
   form.inversion.required = usaInversion;
+  const otraMoneda = form.monedaPago.value !== datos.moneda;
+  $('#campo-tipo-cambio').hidden = !otraMoneda;
+  form.tipoCambio.required = otraMoneda;
+}
+
+function pintarMonedas() {
+  const otra = Object.keys(MONEDAS).filter((m) => m !== datos.moneda);
+  opciones(form.monedaPago, [[datos.moneda, MONEDAS[datos.moneda]], ...otra.map((m) => [m, MONEDAS[m]])]);
+  const selector = $('#moneda-principal');
+  selector.value = datos.moneda;
+  // Cambiar la moneda principal con datos ya guardados mezclaría montos, así que solo se permite al inicio.
+  selector.disabled = datos.movimientos.length > 0;
+  selector.title = selector.disabled ? 'Solo se puede cambiar cuando no hay movimientos.' : '';
 }
 
 function pintarResumen(movs) {
@@ -181,7 +198,10 @@ function pintarMovimientos(movs) {
     celda(fila, m.fecha);
     celda(fila, TIPOS[m.tipo]);
     celda(fila, m.categoria);
-    celda(fila, [m.inversion, m.descripcion].filter(Boolean).join(' · '));
+    const pagado = m.original
+      ? `Pagado ${dinero(m.original.monto, m.original.moneda)} a ₡${m.original.tipoCambio}`
+      : '';
+    celda(fila, [m.inversion, m.descripcion, pagado].filter(Boolean).join(' · '), 'texto');
     celda(fila, dinero(efectoEnCaja(m)), claseSigno(efectoEnCaja(m)));
     const borrar = document.createElement('button');
     borrar.type = 'button';
@@ -195,6 +215,8 @@ function pintarMovimientos(movs) {
 
 function pintar() {
   const movs = datos.movimientos;
+  pintarMonedas();
+  $('#cargar-kz').hidden = movs.some((m) => m.inversion === 'Lote audífonos KZ (noviembre)');
   pintarResumen(movs);
   pintarInversiones(movs);
   pintarFlujo(movs);
@@ -221,12 +243,15 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   try {
     const campos = Object.fromEntries(new FormData(form).entries());
-    const mov = crearMovimiento(campos, datos.movimientos);
+    const mov = crearMovimiento(campos, datos.movimientos, datos.moneda);
     datos.movimientos.push(mov);
+    if (mov.original) localStorage.setItem(CLAVE_TIPO_CAMBIO, String(mov.original.tipoCambio));
     guardar();
-    const tipo = form.tipo.value;
+    const { tipo, monedaPago } = campos;
     form.reset();
     form.tipo.value = tipo;
+    form.monedaPago.value = monedaPago;
+    form.tipoCambio.value = localStorage.getItem(CLAVE_TIPO_CAMBIO) ?? '';
     form.fecha.value = hoyISO();
     ajustarFormulario();
     pintar();
@@ -237,6 +262,35 @@ form.addEventListener('submit', (e) => {
 });
 
 form.tipo.addEventListener('change', ajustarFormulario);
+form.monedaPago.addEventListener('change', ajustarFormulario);
+
+$('#moneda-principal').addEventListener('change', (e) => {
+  if (datos.movimientos.length) return;
+  datos.moneda = e.target.value;
+  guardar();
+  pintar();
+  ajustarFormulario();
+});
+
+// Agrega los movimientos del lote KZ de noviembre a lo que ya hay.
+$('#cargar-kz').addEventListener('click', async () => {
+  try {
+    const respuesta = await fetch(DATOS_LOTE_KZ);
+    if (!respuesta.ok) throw new Error('No se pudo leer el archivo del lote KZ.');
+    const lote = leerRespaldo(await respuesta.text());
+    if (lote.moneda !== datos.moneda) {
+      throw new Error(`El lote KZ está en ${MONEDAS[lote.moneda]}; cambia la moneda principal antes de cargarlo.`);
+    }
+    const ids = new Set(datos.movimientos.map((m) => m.id));
+    const nuevos = lote.movimientos.filter((m) => !ids.has(m.id));
+    datos = leerRespaldo(JSON.stringify({ ...datos, movimientos: [...datos.movimientos, ...nuevos] }));
+    guardar();
+    pintar();
+    avisar(`Se cargaron ${nuevos.length} movimientos del lote KZ. Revisa las fechas marcadas como estimadas.`);
+  } catch (err) {
+    avisar(err.message, 'error');
+  }
+});
 $('#mes-gastos').addEventListener('change', () => pintarGastos(datos.movimientos));
 
 $('#exportar').addEventListener('click', () => {
@@ -263,6 +317,8 @@ $('#importar').addEventListener('change', async (e) => {
 });
 
 opciones(form.tipo, Object.entries(TIPOS));
+opciones($('#moneda-principal'), Object.entries(MONEDAS));
 form.fecha.value = hoyISO();
-ajustarFormulario();
+form.tipoCambio.value = localStorage.getItem(CLAVE_TIPO_CAMBIO) ?? '';
 pintar();
+ajustarFormulario();

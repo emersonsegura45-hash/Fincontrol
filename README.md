@@ -11,6 +11,11 @@ Control de finanzas personales y de negocio: ingresos, gastos, flujo de caja e i
 - **Gastos por categoría**, de todos los meses o de uno.
 - **Inversiones**: cada inversión agrupa lo que metiste y lo que ha vuelto, con resultado, ROI, % recuperado,
   días transcurridos y estado (en curso, recuperada, o con más de 30 días sin recuperarse).
+- **Colones y dólares**: la moneda principal es colones (₡) por defecto. Un movimiento se puede pagar en
+  dólares (por ejemplo una compra en AliExpress) y se convierte con el tipo de cambio que escribas;
+  se guarda el monto original en dólares. La app recuerda el último tipo de cambio.
+- **Lote KZ de noviembre**: el botón "Cargar mi lote KZ de noviembre" agrega la compra de audífonos KZ,
+  el envío por DUAL y las ventas (`datos/lote-kz-noviembre.json`). Las fechas y el tipo de cambio son estimados.
 - **Respaldo**: descarga e importa los datos en JSON. Los datos se guardan en el navegador (localStorage).
 
 ## Uso
@@ -28,4 +33,4 @@ npm test           # node --test, sin dependencias
 ```
 
 La lógica está en `src/finanzas.js` (sin DOM, probada en `test/`) y la interfaz en `src/app.js`.
-La moneda se cambia con la constante `MONEDA` de `src/app.js` (por defecto USD).
+La moneda principal se elige arriba a la derecha, solo mientras no haya movimientos.

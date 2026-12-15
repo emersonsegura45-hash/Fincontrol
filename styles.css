@@ -63,3 +63,8 @@ progress { width: 90px; vertical-align: middle; }
 .barra-pista { height: 10px; background: var(--fondo); border-radius: 999px; overflow: hidden; }
 .barra-relleno { display: block; height: 100%; background: var(--acento); border-radius: 999px; }
 .barra-fila .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 1rem; }
+.moneda { grid-auto-flow: column; align-items: center; gap: 0.5rem; }
+.moneda select { width: auto; }
+td.texto { white-space: normal; min-width: 220px; }

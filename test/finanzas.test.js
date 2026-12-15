@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   crearMovimiento, efectoEnCaja, resumenGeneral, flujoMensual,
-  gastosPorCategoria, resumenInversiones, leerRespaldo,
+  gastosPorCategoria, resumenInversiones, leerRespaldo, convertir,
 } from '../src/finanzas.js';
 
 // Construye una lista de movimientos válidos en orden, como lo haría la app.
@@ -136,4 +137,39 @@ test('leerRespaldo valida, acepta retornos antes que su inversión y ordena por 
     () => leerRespaldo(JSON.stringify({ movimientos: [{ tipo: 'retorno', monto: 5, inversion: 'X' }] })),
     /No hay una inversión/,
   );
+});
+
+test('un pago en dólares se convierte a colones y guarda el monto original', () => {
+  const m = crearMovimiento({ tipo: 'inversion', monto: '77.36', monedaPago: 'USD', tipoCambio: '450', inversion: 'Lote KZ' });
+  assert.equal(m.monto, 34812);
+  assert.deepEqual(m.original, { moneda: 'USD', monto: 77.36, tipoCambio: 450 });
+  // Al volver a leerlo (respaldo) no se convierte dos veces.
+  assert.equal(crearMovimiento(m).monto, 34812);
+  assert.throws(() => crearMovimiento({ tipo: 'gasto', monto: 5, monedaPago: 'USD' }), /tipo de cambio/);
+  assert.throws(() => crearMovimiento({ tipo: 'gasto', monto: 5, monedaPago: 'EUR' }), /Moneda/);
+  assert.equal(crearMovimiento({ tipo: 'gasto', monto: 5 }).original, null);
+});
+
+test('con moneda principal en dólares, un pago en colones se convierte a dólares', () => {
+  const m = crearMovimiento({ tipo: 'gasto', monto: 9000, monedaPago: 'CRC', tipoCambio: 450 }, [], 'USD');
+  assert.equal(m.monto, 20);
+  assert.equal(convertir(10, 'USD', 'USD', 0), 10);
+});
+
+test('leerRespaldo conserva la moneda y rechaza una moneda inválida', () => {
+  assert.equal(leerRespaldo('{"movimientos":[]}').moneda, 'CRC');
+  assert.equal(leerRespaldo('{"moneda":"USD","movimientos":[]}').moneda, 'USD');
+  assert.throws(() => leerRespaldo('{"moneda":"EUR","movimientos":[]}'), /moneda/);
+});
+
+test('los datos del lote KZ de noviembre cargan y la inversión aparece recuperada', () => {
+  const texto = readFileSync(new URL('../datos/lote-kz-noviembre.json', import.meta.url), 'utf8');
+  const { moneda, movimientos } = leerRespaldo(texto);
+  assert.equal(moneda, 'CRC');
+  const [kz] = resumenInversiones(movimientos, '2026-12-15');
+  assert.equal(kz.invertido, 42812); // 77.36 × 450 + 8000
+  assert.equal(kz.retornado, 57000);
+  assert.equal(kz.ganancia, 14188);
+  assert.equal(kz.estado, 'recuperada');
+  assert.ok(kz.dias <= 30);
 });

@@ -1,0 +1,43 @@
+{
+  "moneda": "CRC",
+  "movimientos": [
+    {
+      "id": "kz-compra",
+      "tipo": "inversion",
+      "monto": 77.36,
+      "monedaPago": "USD",
+      "tipoCambio": 450,
+      "fecha": "2026-11-11",
+      "categoria": "Productos para reventa",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "AliExpress, KZ Choice Store: 3 Castor Pro ($8.59 c/u) + 10 Castor ($6.39 c/u). Fecha y tipo de cambio estimados."
+    },
+    {
+      "id": "kz-envio",
+      "tipo": "inversion",
+      "monto": 8000,
+      "fecha": "2026-11-28",
+      "categoria": "Envío / aduana",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "Envío por DUAL (aprox.). Fecha estimada."
+    },
+    {
+      "id": "kz-venta-pro",
+      "tipo": "retorno",
+      "monto": 45000,
+      "fecha": "2026-12-08",
+      "categoria": "Venta de productos",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "3 Castor Pro a ₡15 000 (combo con adaptador tipo C). Fecha estimada."
+    },
+    {
+      "id": "kz-venta-std",
+      "tipo": "retorno",
+      "monto": 12000,
+      "fecha": "2026-12-12",
+      "categoria": "Venta de productos",
+      "inversion": "Lote audífonos KZ (noviembre)",
+      "descripcion": "1 Castor a ₡12 000. Quedan 7 Castor; se regalaron 2. Fecha estimada."
+    }
+  ]
+}

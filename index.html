@@ -8,8 +8,11 @@
 </head>
 <body>
   <header>
-    <h1>Fincontrol</h1>
-    <p class="sub">Ingresos, gastos, flujo de caja e inversiones</p>
+    <div>
+      <h1>Fincontrol</h1>
+      <p class="sub">Ingresos, gastos, flujo de caja e inversiones</p>
+    </div>
+    <label class="moneda">Moneda principal <select id="moneda-principal"></select></label>
   </header>
 
   <main>
@@ -20,6 +23,10 @@
       <form id="form-movimiento">
         <label>Tipo <select name="tipo" required></select></label>
         <label>Monto <input name="monto" type="number" min="0.01" step="0.01" required></label>
+        <label>Pagado en <select name="monedaPago"></select></label>
+        <label id="campo-tipo-cambio" hidden>Tipo de cambio (₡ por $)
+          <input name="tipoCambio" type="number" min="0.01" step="0.01" placeholder="Ej. 450">
+        </label>
         <label>Fecha <input name="fecha" type="date" required></label>
         <label>Categoría <select name="categoria"></select></label>
         <label id="campo-inversion" hidden>Inversión
@@ -83,6 +90,7 @@
     <section class="panel acciones">
       <h2>Respaldo</h2>
       <p class="ayuda">Los datos se guardan solo en este navegador. Descarga un respaldo de vez en cuando.</p>
+      <button id="cargar-kz" type="button" hidden>Cargar mi lote KZ de noviembre</button>
       <button id="exportar" type="button">Descargar respaldo (JSON)</button>
       <label class="boton">Importar respaldo <input id="importar" type="file" accept="application/json" hidden></label>
     </section>

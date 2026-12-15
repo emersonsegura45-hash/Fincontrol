@@ -15,6 +15,14 @@ export const CATEGORIAS = {
   retorno: ['Venta de productos', 'Intereses', 'Otro'],
 };
 
+// Monedas disponibles. La moneda principal es en la que se lleva la caja;
+// un movimiento puede pagarse en otra moneda y se convierte con un tipo de cambio.
+export const MONEDAS = {
+  CRC: 'Colones (₡)',
+  USD: 'Dólares ($)',
+};
+export const MONEDA_PRINCIPAL = 'CRC';
+
 // Días objetivo para recuperar una inversión (la meta del proyecto de reventas).
 export const DIAS_META = 30;
 
@@ -39,12 +47,28 @@ const usaInversion = (tipo) => tipo === 'inversion' || tipo === 'retorno';
  * Valida y normaliza un movimiento. Lanza Error con mensaje en español si algo falla.
  * Un retorno debe apuntar a una inversión que ya exista en `existentes`.
  */
-export function crearMovimiento(datos, existentes = []) {
+export function crearMovimiento(datos, existentes = [], monedaPrincipal = MONEDA_PRINCIPAL) {
   const tipo = datos.tipo;
   if (!TIPOS[tipo]) throw new Error('Elige un tipo de movimiento válido.');
 
-  const monto = Number(datos.monto);
+  let monto = Number(datos.monto);
   if (!Number.isFinite(monto) || monto <= 0) throw new Error('El monto debe ser mayor que 0.');
+
+  // Pago en otra moneda (por ejemplo una compra en AliExpress en dólares):
+  // se guarda el monto original y se convierte a la moneda principal.
+  let original = null;
+  const monedaPago = datos.monedaPago || datos.original?.moneda || monedaPrincipal;
+  if (!MONEDAS[monedaPago]) throw new Error('Moneda no válida.');
+  if (monedaPago !== monedaPrincipal) {
+    const montoOriginal = datos.original ? Number(datos.original.monto) : monto;
+    const tipoCambio = Number(datos.original ? datos.original.tipoCambio : datos.tipoCambio);
+    if (!Number.isFinite(tipoCambio) || tipoCambio <= 0) {
+      throw new Error('Escribe el tipo de cambio (cuántos colones por dólar, por ejemplo 450).');
+    }
+    if (!Number.isFinite(montoOriginal) || montoOriginal <= 0) throw new Error('El monto debe ser mayor que 0.');
+    original = { moneda: monedaPago, monto: redondear(montoOriginal), tipoCambio };
+    monto = convertir(montoOriginal, monedaPago, monedaPrincipal, tipoCambio);
+  }
 
   const fecha = datos.fecha || hoyISO();
   if (!esFechaISO(fecha)) throw new Error('La fecha no es válida.');
@@ -69,7 +93,18 @@ export function crearMovimiento(datos, existentes = []) {
     categoria,
     descripcion: String(datos.descripcion ?? '').trim(),
     inversion,
+    original,
   };
+}
+
+/**
+ * Convierte entre colones y dólares. `tipoCambio` siempre es colones por dólar.
+ */
+export function convertir(monto, de, a, tipoCambio) {
+  if (de === a) return redondear(monto);
+  if (de === 'USD' && a === 'CRC') return redondear(monto * tipoCambio);
+  if (de === 'CRC' && a === 'USD') return redondear(monto / tipoCambio);
+  throw new Error(`No sé convertir de ${de} a ${a}.`);
 }
 
 /** Cuánto suma (+) o resta (−) el movimiento al dinero en caja. */
@@ -183,7 +218,7 @@ export function resumenInversiones(movimientos, hoy = hoyISO()) {
   });
 }
 
-/** Valida un respaldo importado y devuelve { movimientos }. */
+/** Valida un respaldo importado y devuelve { moneda, movimientos }. */
 export function leerRespaldo(texto) {
   let datos;
   try {
@@ -194,11 +229,13 @@ export function leerRespaldo(texto) {
   if (!datos || !Array.isArray(datos.movimientos)) {
     throw new Error('El respaldo debe tener la lista "movimientos".');
   }
+  const moneda = datos.moneda ?? MONEDA_PRINCIPAL;
+  if (!MONEDAS[moneda]) throw new Error(`La moneda "${moneda}" no es válida.`);
   // Las inversiones van primero para que los retornos encuentren a su inversión.
   const ordenados = [...datos.movimientos].sort(
     (a, b) => (a.tipo === 'retorno') - (b.tipo === 'retorno'),
   );
   const validos = [];
-  for (const m of ordenados) validos.push(crearMovimiento(m, validos));
-  return { movimientos: ordenar(validos) };
+  for (const m of ordenados) validos.push(crearMovimiento(m, validos, moneda));
+  return { moneda, movimientos: ordenar(validos) };
 }
